@@ -4,23 +4,43 @@ import { storage } from "./storage";
 import axios from "axios";
 import { translateRequestSchema, type TranslateResponse, type TranslationResult, AVAILABLE_LANGUAGES } from "@shared/schema";
 
-const MYMEMORY_API = "https://api.mymemory.translated.net/get";
+const GOOGLE_TRANSLATE_API = "https://www.googleapis.com/language/translate/v2";
+const GOOGLE_API_KEY = process.env.GOOGLE_TRANSLATE_API_KEY;
+
+// Map language codes to Google Translate codes (some codes differ)
+const LANGUAGE_CODE_MAP: Record<string, string> = {
+  "zh": "zh-CN", // Google uses zh-CN for simplified Chinese
+};
+
+function mapLanguageCode(code: string): string {
+  return LANGUAGE_CODE_MAP[code] || code;
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/translate", async (req, res) => {
     try {
+      if (!GOOGLE_API_KEY) {
+        throw new Error("GOOGLE_TRANSLATE_API_KEY environment variable is not set");
+      }
+
       const validatedData = translateRequestSchema.parse(req.body);
       const { text, sourceLang, targetLangs } = validatedData;
 
       const translationPromises = targetLangs.map(async (targetLang) => {
         try {
-          const langpair = `${sourceLang}|${targetLang}`;
-          const response = await axios.get(
-            MYMEMORY_API,
+          const googleTargetLang = mapLanguageCode(targetLang);
+          const googleSourceLang = mapLanguageCode(sourceLang);
+
+          const response = await axios.post(
+            GOOGLE_TRANSLATE_API,
+            {
+              q: text,
+              target: googleTargetLang,
+              source: googleSourceLang,
+            },
             {
               params: {
-                q: text,
-                langpair,
+                key: GOOGLE_API_KEY,
               },
               timeout: 10000,
             }
@@ -28,14 +48,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           const languageName = AVAILABLE_LANGUAGES.find((l) => l.code === targetLang)?.name || targetLang;
 
-          if (response.data.responseStatus === 200 && response.data.responseData?.translatedText) {
+          if (response.data.data?.translations && response.data.data.translations.length > 0) {
+            const translatedText = response.data.data.translations[0].translatedText;
             return {
               language: targetLang,
               languageName,
-              translatedText: response.data.responseData.translatedText,
+              translatedText,
             } as TranslationResult;
           } else {
-            throw new Error("Translation not available");
+            throw new Error("No translation in response");
           }
         } catch (error: any) {
           console.error(`Translation failed for ${targetLang}:`, error.response?.data || error.message);
