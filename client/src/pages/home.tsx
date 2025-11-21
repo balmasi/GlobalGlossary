@@ -105,8 +105,18 @@ export default function Home() {
 
       <main className="max-w-7xl mx-auto px-6 py-12">
         <section className="mb-12">
-          <div className="bg-card border border-card-border rounded-lg p-8">
+          <div className="bg-card border border-card-border rounded-lg p-8 shadow-lg-soft">
             <div className="space-y-6">
+              <div>
+                <Textarea
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="Enter word or phrase..."
+                  className="min-h-32 text-2xl md:text-4xl font-medium resize-none border-2 rounded-lg"
+                  data-testid="input-translation-text"
+                />
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                 <label htmlFor="source-language" className="text-base font-medium min-w-fit">
                   Translate from:
@@ -127,16 +137,6 @@ export default function Home() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div>
-                <Textarea
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Enter word or phrase..."
-                  className="min-h-32 text-2xl md:text-4xl font-medium resize-none border-2 rounded-lg"
-                  data-testid="input-translation-text"
-                />
               </div>
 
               <div className="flex justify-center">

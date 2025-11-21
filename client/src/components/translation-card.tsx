@@ -17,7 +17,7 @@ export function TranslationCard({
   const isFailed = translatedText === "[Translation unavailable]";
 
   return (
-    <Card className="min-h-48 hover-elevate" data-testid={`card-translation-${languageName.toLowerCase()}`}>
+    <Card className="min-h-48 shadow-lg-soft hover-elevate transition-smooth hover:shadow-xl hover:-translate-y-1" data-testid={`card-translation-${languageName.toLowerCase()}`}>
       <CardHeader className="pb-4 gap-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-lg font-semibold" data-testid={`text-language-${languageName.toLowerCase()}`}>
