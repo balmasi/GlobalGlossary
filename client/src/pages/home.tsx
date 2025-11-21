@@ -46,11 +46,13 @@ export default function Home() {
       return response;
     },
     onSuccess: (data) => {
+      console.log("Translation response received:", data);
       const normalizedData: TranslateResponse = {
         sourceText: data.sourceText || "",
         sourceLang: data.sourceLang || "en",
         translations: Array.isArray(data.translations) ? data.translations : [],
       };
+      console.log("Normalized data:", normalizedData);
       setTranslations(normalizedData);
     },
     onError: (error: Error) => {

@@ -48,6 +48,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           const languageName = AVAILABLE_LANGUAGES.find((l) => l.code === targetLang)?.name || targetLang;
 
+          console.log(`Google Translate response for ${targetLang}:`, JSON.stringify(response.data).substring(0, 200));
+          
           if (response.data.data?.translations && response.data.data.translations.length > 0) {
             const translatedText = response.data.data.translations[0].translatedText;
             return {
@@ -56,6 +58,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               translatedText,
             } as TranslationResult;
           } else {
+            console.error(`No translation found for ${targetLang}. Response:`, response.data);
             throw new Error("No translation in response");
           }
         } catch (error: any) {
