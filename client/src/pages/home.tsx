@@ -38,12 +38,13 @@ export default function Home() {
         throw new Error("Please select at least one target language in settings");
       }
 
-      const response = await apiRequest<TranslateResponse>("POST", "/api/translate", {
+      const res = await apiRequest("POST", "/api/translate", {
         text: inputText,
         sourceLang,
         targetLangs: targetLanguages,
       });
-      return response;
+      const data = await res.json();
+      return data as TranslateResponse;
     },
     onSuccess: (data) => {
       console.log("Translation response received:", data);
