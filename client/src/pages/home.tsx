@@ -157,7 +157,9 @@ export default function Home() {
           <section>
             <h2 className="text-xl font-semibold mb-6">Translations</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {targetLanguages.map((langCode) => (
+              {[...targetLanguages]
+                .sort((a, b) => getLanguageName(a).localeCompare(getLanguageName(b)))
+                .map((langCode) => (
                 <TranslationCard
                   key={langCode}
                   languageName={getLanguageName(langCode)}
@@ -173,7 +175,9 @@ export default function Home() {
               Translations
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {(translations.translations || []).map((translation) => (
+              {[...(translations.translations || [])]
+                .sort((a, b) => a.languageName.localeCompare(b.languageName))
+                .map((translation) => (
                 <TranslationCard
                   key={translation.language}
                   languageName={translation.languageName}
