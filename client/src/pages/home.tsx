@@ -112,38 +112,38 @@ export default function Home() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Enter word or phrase..."
-                  className="min-h-32 text-2xl md:text-4xl font-medium resize-none border-2 rounded-lg"
+                  className="min-h-32 text-2xl md:text-4xl font-medium resize-none border-2 rounded-lg placeholder:text-foreground/50"
                   data-testid="input-translation-text"
                 />
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-                <label htmlFor="source-language" className="text-base font-medium min-w-fit">
-                  Translate from:
-                </label>
-                <Select value={sourceLang} onValueChange={setSourceLang}>
-                  <SelectTrigger 
-                    id="source-language"
-                    className="w-full sm:w-48 h-12 text-base"
-                    data-testid="select-source-language"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AVAILABLE_LANGUAGES.map((lang) => (
-                      <SelectItem key={lang.code} value={lang.code} data-testid={`option-source-${lang.code}`}>
-                        {lang.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <div className="flex flex-col sm:flex-row gap-4 items-end">
+                <div className="flex flex-col sm:flex-row gap-4 items-end flex-1">
+                  <label htmlFor="source-language" className="text-base font-medium min-w-fit">
+                    Translate from:
+                  </label>
+                  <Select value={sourceLang} onValueChange={setSourceLang}>
+                    <SelectTrigger 
+                      id="source-language"
+                      className="w-full sm:w-48 h-12 text-base text-foreground"
+                      data-testid="select-source-language"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {AVAILABLE_LANGUAGES.map((lang) => (
+                        <SelectItem key={lang.code} value={lang.code} data-testid={`option-source-${lang.code}`}>
+                          {lang.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-              <div className="flex justify-center">
                 <Button
                   onClick={handleTranslate}
                   disabled={translateMutation.isPending}
-                  className="w-full sm:w-auto px-12 h-14 text-lg"
+                  className="w-full sm:w-auto px-12 h-12 text-lg"
                   data-testid="button-translate"
                 >
                   {translateMutation.isPending ? "Translating..." : "Translate"}
