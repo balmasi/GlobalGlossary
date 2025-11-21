@@ -86,10 +86,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b bg-background">
+      <header className="sticky top-0 z-50 border-b bg-card shadow-lg-soft">
         <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
           <h1 className="text-2xl font-bold" data-testid="text-app-title">
-            Classroom Translator
+            Global Glossary
           </h1>
           <Button
             variant="ghost"
@@ -117,8 +117,8 @@ export default function Home() {
                 />
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 items-end">
-                <div className="flex flex-col sm:flex-row gap-4 items-end flex-1">
+              <div className="flex flex-col sm:flex-row gap-4 items-center">
+                <div className="flex flex-col sm:flex-row gap-4 items-center flex-1">
                   <label htmlFor="source-language" className="text-base font-medium min-w-fit">
                     Translate from:
                   </label>
