@@ -46,7 +46,12 @@ export function SettingsModal({
     );
   };
 
+  const deselectAll = () => {
+    setSelectedLanguages([]);
+  };
+
   const handleSave = () => {
+    if (selectedLanguages.length === 0) return;
     onSave(selectedLanguages);
   };
 
@@ -66,22 +71,36 @@ export function SettingsModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative my-2">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search languages..."
-            className="pl-9"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+        <div className="my-2">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search languages..."
+              className="pl-9"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between mb-2 text-sm">
+          <span className="font-medium text-muted-foreground">Languages</span>
+          <button
+            type="button"
+            onClick={deselectAll}
+            disabled={selectedLanguages.length === 0}
+            className="text-blue-600 hover:text-blue-700 font-medium disabled:text-muted-foreground disabled:cursor-not-allowed"
+          >
+            Deselect All
+          </button>
         </div>
 
         <ScrollArea className="h-[50vh] pr-4 -mr-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 pb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pb-4">
             {filteredLanguages.map((language) => (
               <div
                 key={language.code}
-                className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent transition-colors"
+                className="flex items-center gap-2 p-1.5 rounded-md hover:bg-accent transition-colors"
                 data-testid={`checkbox-language-${language.code}`}
               >
                 <Checkbox
@@ -92,7 +111,8 @@ export function SettingsModal({
                 />
                 <Label
                   htmlFor={language.code}
-                  className="text-sm cursor-pointer flex-1 font-normal"
+                  className="text-sm cursor-pointer flex-1 font-normal truncate"
+                  title={language.name}
                 >
                   {language.name}
                 </Label>
