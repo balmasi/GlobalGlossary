@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle } from "lucide-react";
+import { decodeHtmlEntities } from "@/lib/utils";
 
 interface TranslationCardProps {
   languageName: string;
@@ -15,6 +16,7 @@ export function TranslationCard({
   isLoading,
 }: TranslationCardProps) {
   const isFailed = translatedText === "[Translation unavailable]";
+  const decodedText = decodeHtmlEntities(translatedText);
 
   return (
     <Card className="min-h-48 shadow-lg-soft hover-elevate transition-smooth hover:shadow-xl hover:-translate-y-1" data-testid={`card-translation-${languageName.toLowerCase()}`}>
@@ -42,7 +44,7 @@ export function TranslationCard({
             className={`text-2xl md:text-3xl font-normal break-words ${isFailed ? 'text-muted-foreground italic' : ''}`}
             data-testid={`text-translated-${languageName.toLowerCase()}`}
           >
-            {translatedText}
+            {decodedText}
           </p>
         )}
       </CardContent>

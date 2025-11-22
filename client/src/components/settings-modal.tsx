@@ -9,9 +9,11 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AVAILABLE_LANGUAGES } from "@shared/schema";
+import { Search } from "lucide-react";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -27,10 +29,12 @@ export function SettingsModal({
   onSave,
 }: SettingsModalProps) {
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(currentLanguages);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (isOpen) {
       setSelectedLanguages(currentLanguages);
+      setSearchQuery("");
     }
   }, [isOpen, currentLanguages]);
 
@@ -46,24 +50,38 @@ export function SettingsModal({
     onSave(selectedLanguages);
   };
 
+  const filteredLanguages = AVAILABLE_LANGUAGES.filter((language) =>
+    language.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh]">
+      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="text-xl" data-testid="text-settings-title">
             Select Target Languages
           </DialogTitle>
           <DialogDescription>
-            Choose the languages you want to translate to. These will be displayed when you translate text.
+            Choose the languages you want to translate to.
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[50vh] pr-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 py-4">
-            {AVAILABLE_LANGUAGES.map((language) => (
+        <div className="relative my-2">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search languages..."
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <ScrollArea className="h-[50vh] pr-4 -mr-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 pb-4">
+            {filteredLanguages.map((language) => (
               <div
                 key={language.code}
-                className="flex items-center space-x-3 p-4 rounded-md hover-elevate"
+                className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent transition-colors"
                 data-testid={`checkbox-language-${language.code}`}
               >
                 <Checkbox
@@ -74,16 +92,21 @@ export function SettingsModal({
                 />
                 <Label
                   htmlFor={language.code}
-                  className="text-base cursor-pointer flex-1"
+                  className="text-sm cursor-pointer flex-1 font-normal"
                 >
                   {language.name}
                 </Label>
               </div>
             ))}
+            {filteredLanguages.length === 0 && (
+              <div className="col-span-full text-center py-8 text-muted-foreground">
+                No languages found matching "{searchQuery}"
+              </div>
+            )}
           </div>
         </ScrollArea>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="gap-2 pt-4 border-t mt-auto">
           <Button
             variant="outline"
             onClick={onClose}
@@ -94,7 +117,6 @@ export function SettingsModal({
           <Button
             onClick={handleSave}
             disabled={selectedLanguages.length === 0}
-            className="h-12"
             data-testid="button-save-settings"
           >
             Save ({selectedLanguages.length} selected)

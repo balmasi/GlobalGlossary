@@ -103,7 +103,7 @@ export const AVAILABLE_LANGUAGES: Language[] = [
   { code: "nb", name: "Norwegian Bokmal" },
   { code: "no", name: "Norwegian" },
   { code: "or", name: "Odia" },
-  { code: "fa", name: "Persian" },
+  { code: "fa", name: "Persian/Farsi" },
   { code: "pl", name: "Polish" },
   { code: "pt-BR", name: "Portuguese (Brazil)" },
   { code: "pt-PT", name: "Portuguese (Portugal)" },
