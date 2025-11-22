@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Settings } from "lucide-react";
+import { Settings, Maximize2, Minimize2 } from "lucide-react";
 import { TranslationCard } from "@/components/translation-card";
 import { SettingsModal } from "@/components/settings-modal";
 import type { TranslateResponse, Language } from "@shared/schema";
@@ -22,7 +22,27 @@ export default function Home() {
   const [sourceLang, setSourceLang] = useState("en");
   const [translations, setTranslations] = useState<TranslateResponse | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsFullScreen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, []);
+
+  // Auto-resize translation input for better UX.
+  useEffect(() => {
+    if (!textareaRef.current) return;
+    const textarea = textareaRef.current;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [inputText]);
 
   const [targetLanguages, setTargetLanguages] = useState<string[]>(() => {
     const saved = localStorage.getItem("targetLanguages");
@@ -109,10 +129,12 @@ export default function Home() {
             <div className="space-y-6">
               <div>
                 <Textarea
+                  ref={textareaRef}
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Enter word or phrase..."
-                  className="min-h-32 text-2xl md:text-4xl font-medium resize-none border-2 rounded-lg placeholder:text-foreground/50"
+                  rows={2}
+                  className="min-h-[3.5rem] text-base md:text-xl leading-relaxed font-medium resize-none border-2 rounded-lg placeholder:text-foreground/50 overflow-hidden"
                   data-testid="input-translation-text"
                 />
               </div>
@@ -154,9 +176,29 @@ export default function Home() {
         </section>
 
         {translateMutation.isPending ? (
-          <section>
-            <h2 className="text-xl font-semibold mb-6">Translations</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <section className={isFullScreen ? "fixed inset-0 z-[100] bg-background p-6 overflow-y-auto animate-in fade-in duration-200" : ""}>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold">Translations</h2>
+              <div className="flex items-center gap-3">
+                {isFullScreen ? (
+                  <span className="text-xs text-muted-foreground/80 px-2 py-1 rounded-full bg-muted/40">
+                    Press Esc to exit
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted-foreground">Full screen</span>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsFullScreen(!isFullScreen)}
+                  className="text-muted-foreground"
+                  aria-label={isFullScreen ? "Exit full screen" : "Enter full screen"}
+                >
+                  {isFullScreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+                </Button>
+              </div>
+            </div>
+            <div className={isFullScreen ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"}>
               {[...targetLanguages]
                 .sort((a, b) => getLanguageName(a).localeCompare(getLanguageName(b)))
                 .map((langCode) => (
@@ -170,11 +212,31 @@ export default function Home() {
             </div>
           </section>
         ) : translations && Array.isArray(translations.translations) && translations.translations.length > 0 ? (
-          <section>
-            <h2 className="text-xl font-semibold mb-6" data-testid="text-translations-header">
-              Translations
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <section className={isFullScreen ? "fixed inset-0 z-[100] bg-background p-6 overflow-y-auto animate-in fade-in duration-200" : ""}>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold" data-testid="text-translations-header">
+                Translations
+              </h2>
+              <div className="flex items-center gap-3">
+                {isFullScreen ? (
+                  <span className="text-xs text-muted-foreground/80 px-2 py-1 rounded-full bg-muted/40">
+                    Press Esc to exit
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted-foreground">Full screen</span>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsFullScreen(!isFullScreen)}
+                  className="text-muted-foreground"
+                  aria-label={isFullScreen ? "Exit full screen" : "Enter full screen"}
+                >
+                  {isFullScreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+                </Button>
+              </div>
+            </div>
+            <div className={isFullScreen ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"}>
               {[...(translations.translations || [])]
                 .sort((a, b) => a.languageName.localeCompare(b.languageName))
                 .map((translation) => (
