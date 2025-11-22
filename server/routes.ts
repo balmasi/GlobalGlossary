@@ -1,8 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage } from "./storage.js";
 import axios from "axios";
-import { translateRequestSchema, type TranslateResponse, type TranslationResult, AVAILABLE_LANGUAGES } from "@shared/schema";
+import { translateRequestSchema, type TranslateResponse, type TranslationResult, AVAILABLE_LANGUAGES } from "../shared/schema.js";
 
 const GOOGLE_TRANSLATE_API = "https://www.googleapis.com/language/translate/v2";
 const GOOGLE_API_KEY = process.env.GOOGLE_TRANSLATE_API_KEY;
